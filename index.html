@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IDS GRUP 1 · Sipariş Analizi · 2026</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #0d1117;
+  --surface: #161b22;
+  --card:    #1c2333;
+  --border:  #30363d;
+  --accent:  #2f81f7;
+  --green:   #3fb950;
+  --yellow:  #d29922;
+  --red:     #f85149;
+  --purple:  #a371f7;
+  --text:    #e6edf3;
+  --muted:   #7d8590;
+  --dim:     #484f58;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:13px;line-height:1.5}
+a{color:var(--accent)}
+
+/* HEADER */
+.hdr{
+  background:linear-gradient(180deg,#1c2333 0%,#161b22 100%);
+  border-bottom:1px solid var(--border);
+  padding:28px 36px 22px;
+}
+.hdr-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+.hdr h1{font-size:22px;font-weight:800;letter-spacing:-0.5px;color:#fff}
+.hdr h1 span{color:var(--accent)}
+.hdr .sub{font-size:11px;color:var(--muted);margin-top:4px}
+.meta-chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.chip{background:var(--card);border:1px solid var(--border);border-radius:20px;
+       padding:4px 12px;font-size:11px;font-family:'DM Mono',monospace;color:var(--muted)}
+.chip strong{color:var(--text)}
+
+/* TABS */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 36px;background:var(--surface)}
+.tab{padding:10px 18px;font-size:12px;font-weight:600;cursor:pointer;
+      border-bottom:2px solid transparent;color:var(--muted);transition:all .2s;letter-spacing:.3px}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* CONTAINER */
+.container{max-width:1440px;margin:0 auto;padding:24px 36px}
+.page{display:none}.page.active{display:block}
+
+/* SECTION */
+.sec-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.2px;
+            color:var(--muted);margin-bottom:14px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:24px}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:10px;
+      padding:18px 20px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.kpi.g::before{background:var(--green)}
+.kpi.r::before{background:var(--red)}
+.kpi.y::before{background:var(--yellow)}
+.kpi.p::before{background:var(--purple)}
+.kpi-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);font-weight:700}
+.kpi-val{font-size:26px;font-weight:800;color:#fff;margin:6px 0 3px;font-family:'DM Mono',monospace;letter-spacing:-1px}
+.kpi-sub{font-size:10px;color:var(--muted)}
+.kpi-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:600;
+            padding:2px 8px;border-radius:20px;margin-top:6px}
+.badge-g{background:#3fb95022;color:#3fb950}.badge-y{background:#d2992222;color:#d29922}
+.badge-r{background:#f8514922;color:#f85149}.badge-p{background:#a371f722;color:#a371f7}
+
+/* METRIC TOGGLE */
+.metric-toggle{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.mtbtn{background:var(--card);border:1px solid var(--border);border-radius:8px;
+        padding:7px 16px;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);
+        transition:all .15s;font-family:'DM Sans',sans-serif}
+.mtbtn:hover{border-color:var(--accent);color:var(--text)}
+.mtbtn.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+/* CHARTS */
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-grid-3{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px}
+.chart-card h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+                letter-spacing:.8px;margin-bottom:14px}
+.chart-wrap{position:relative}
+.chart-wrap canvas{max-height:280px}
+.chart-wrap.tall canvas{max-height:340px}
+.chart-wrap.short canvas{max-height:200px}
+
+/* REGION BARS */
+.rr{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rn{width:100px;font-size:11px;font-weight:600;text-align:right;color:var(--muted)}
+.rb-wrap{flex:1;height:18px;background:var(--border);border-radius:4px;overflow:hidden;position:relative}
+.rb-fill{height:100%;border-radius:4px;transition:width .6s ease}
+.rpct{width:38px;font-size:12px;font-weight:700;font-family:'DM Mono',monospace}
+.rdetail{font-size:9px;color:var(--dim);font-family:'DM Mono',monospace;white-space:nowrap}
+
+/* TABLES */
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:16px}
+.table-card h3{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;
+                letter-spacing:.8px;padding:14px 18px;border-bottom:1px solid var(--border)}
+table{width:100%;border-collapse:collapse}
+th{padding:8px 14px;text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.6px;
+    color:var(--dim);font-weight:700;border-bottom:1px solid var(--border);
+    background:rgba(255,255,255,.02)}
+td{padding:9px 14px;border-bottom:1px solid #1c2333;vertical-align:middle}
+td small{font-size:10px;color:var(--muted);display:block}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.02)}
+.num{font-family:'DM Mono',monospace;font-size:12px}
+.green{color:var(--green)}
+.muted{color:var(--muted)}
+.pill{display:inline-block;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+.bar-mini{height:6px;background:var(--border);border-radius:3px;position:relative;margin-bottom:3px}
+.bar-fill{height:100%;border-radius:3px;position:absolute;left:0;top:0}
+
+/* INSIGHTS */
+.insight-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-bottom:24px}
+.ic{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;
+     border-left:3px solid var(--border)}
+.ic.g{border-left-color:var(--green)}
+.ic.r{border-left-color:var(--red)}
+.ic.y{border-left-color:var(--yellow)}
+.ic.b{border-left-color:var(--accent)}
+.ic .ico{font-size:20px;margin-bottom:8px}
+.ic h4{font-size:12px;font-weight:700;color:var(--text);margin-bottom:6px}
+.ic p{font-size:11px;color:var(--muted);line-height:1.65}
+.ic p strong{color:var(--text)}
+
+/* FORECAST */
+.fc-section{background:linear-gradient(135deg,#1c2333 0%,#0d1117 100%);
+             border:1px solid var(--border);border-radius:12px;padding:24px}
+.fc-section h2{font-size:15px;font-weight:800;color:#fff;margin-bottom:4px}
+.fc-section .fc-sub{font-size:11px;color:var(--muted);margin-bottom:20px}
+.fc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fc-card{background:rgba(255,255,255,.05);border:1px solid var(--border);
+          border-radius:8px;padding:16px}
+.fc-card.hl{background:rgba(47,129,247,.1);border-color:var(--accent)}
+.fc-card h4{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.fc-card .fval{font-size:20px;font-weight:800;color:#fff;font-family:'DM Mono',monospace}
+.fc-card .fdesc{font-size:10px;color:var(--muted);margin-top:6px;line-height:1.6}
+.fc-card .fdesc strong{color:var(--text)}
+
+/* FOOTER */
+.footer{text-align:center;padding:20px;color:var(--dim);font-size:10px;
+         border-top:1px solid var(--border);margin-top:24px;font-family:'DM Mono',monospace}
+
+@media(max-width:900px){
+  .chart-grid,.chart-grid-3{grid-template-columns:1fr}
+  .kpi-grid{grid-template-columns:1fr 1fr}
+  .tabs{padding:0 16px}
+  .container{padding:16px}
+  .hdr{padding:20px 16px 16px}
+  .rdetail{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-top">
+    <div>
+      <h1>IDS <span>GRUP 1</span> · Sipariş Analizi</h1>
+      <div class="sub">Durum: Depo Faturaladı &nbsp;·&nbsp; Oluşturulma: 05.04.2026 22:16</div>
+    </div>
+  </div>
+  <div class="meta-chips">
+    <div class="chip">Yıl: <strong>2026</strong></div>
+    <div class="chip">Aktif Ay: <strong>3</strong></div>
+    <div class="chip">Temsilci: <strong>95</strong></div>
+    <div class="chip">Eczane: <strong>2.132</strong></div>
+    <div class="chip">Toplam Sipariş: <strong>5.943</strong></div>
+    <div class="chip">Seg. Oran: <strong>55.7%</strong></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showPage('genel',this)">📊 Genel Bakış</div>
+  <div class="tab" onclick="showPage('bolge',this)">🗺️ Bölge</div>
+  <div class="tab" onclick="showPage('temsilci',this)">👤 Temsilci</div>
+  <div class="tab" onclick="showPage('urun',this)">📦 Ürün</div>
+  <div class="tab" onclick="showPage('ongoruler',this)">🔮 Öngörüler</div>
+</div>
+
+<!-- ════════════ GENEL ════════════ -->
+<div class="container">
+<div class="page active" id="pg-genel">
+
+  <div class="sec-title">2026 YTD — Kutu / MF / Kutu+MF Performansı</div>
+
+  <div class="kpi-grid">
+    <div class="kpi g">
+      <div class="kpi-label">Kutu + MF (Toplam)</div>
+      <div class="kpi-val">445.546</div>
+      <div class="kpi-sub">Tüm segmentler &amp; 3 ay</div>
+      <span class="kpi-badge badge-g">Önceki yıl: 1.428.696</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Anamal Kutu</div>
+      <div class="kpi-val">395.594</div>
+      <div class="kpi-sub">Sipariş edilen net kutu</div>
+    </div>
+    <div class="kpi p">
+      <div class="kpi-label">MF (Bonus Kutu)</div>
+      <div class="kpi-val">49.952</div>
+      <div class="kpi-sub">MF oranı: <strong>11.2%</strong></div>
+    </div>
+    <div class="kpi g">
+      <div class="kpi-label">Segmentli Kutu+MF</div>
+      <div class="kpi-val">248.283</div>
+      <div class="kpi-sub">Kutu: 220.651 · MF: 27.632</div>
+      <span class="kpi-badge badge-g">%55.7 oran</span>
+    </div>
+    <div class="kpi r">
+      <div class="kpi-label">Segment Dışı Kutu+MF</div>
+      <div class="kpi-val">197.263</div>
+      <div class="kpi-sub">Kutu: 174.943 · MF: 22.320</div>
+      <span class="kpi-badge badge-y">%44.3 oran</span>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Aylık Ortalama</div>
+      <div class="kpi-val">148.515</div>
+      <div class="kpi-sub">Kutu+MF / ay · 2026</div>
+      <span class="kpi-badge badge-g">Proj: 1.782.184/yıl</span>
+    </div>
+  </div>
+
+  <!-- Metric Toggle -->
+  <div class="metric-toggle">
+    <button class="mtbtn active" onclick="setMetric('kutu_mf',this)">Kutu + MF</button>
+    <button class="mtbtn" onclick="setMetric('kutu',this)">Yalnız Kutu</button>
+    <button class="mtbtn" onclick="setMetric('mf',this)">Yalnız MF</button>
+  </div>
+
+  <div class="chart-grid-3">
+    <div class="chart-card">
+      <h3>Aylık Trend — Segmentli vs Segment Dışı</h3>
+      <div class="chart-wrap tall"><canvas id="monthlyChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Segment Dağılımı (2026 YTD)</h3>
+      <div class="chart-wrap short"><canvas id="segPieChart"></canvas></div>
+      <div id="segLegend" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Yıl Karşılaştırması — 2026 vs 2025</h3>
+      <div class="chart-wrap"><canvas id="yilKarsilChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Satış Şartı Analizi</h3>
+      <div class="chart-wrap"><canvas id="sartChart"></canvas></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ════════════ BÖLGE ════════════ -->
+<div class="page" id="pg-bolge">
+  <div class="sec-title">Bölge Bazlı Segment Performansı</div>
+
+  <div class="metric-toggle">
+    <button class="mtbtn active" onclick="setMetric2('kutu_mf',this)">Kutu + MF</button>
+    <button class="mtbtn" onclick="setMetric2('kutu',this)">Yalnız Kutu</button>
+    <button class="mtbtn" onclick="setMetric2('mf',this)">Yalnız MF</button>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Bölge — Segmentli vs Segment Dışı</h3>
+      <div class="chart-wrap tall"><canvas id="bolgeChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Segment Oranı Sıralaması (%)</h3>
+      <div id="regionRankBars" style="padding:4px 0">
+        <div class="rr">
+          <div class="rn">BURSA</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:79.5%;background:#27ae60">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#27ae60">79.5%</div>
+          <div class="rdetail">
+            <span>Seg: 22.098</span>
+            <span>Dışı: 5.699</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">MARMARA1</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:65.8%;background:#27ae60">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#27ae60">65.8%</div>
+          <div class="rdetail">
+            <span>Seg: 38.617</span>
+            <span>Dışı: 20.056</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">ANKARA</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:59.6%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">59.6%</div>
+          <div class="rdetail">
+            <span>Seg: 49.819</span>
+            <span>Dışı: 33.789</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">MARMARA2</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:56.6%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">56.6%</div>
+          <div class="rdetail">
+            <span>Seg: 29.591</span>
+            <span>Dışı: 22.670</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">IZMIR</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:55.9%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">55.9%</div>
+          <div class="rdetail">
+            <span>Seg: 22.147</span>
+            <span>Dışı: 17.483</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">SAMSUN</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:54.5%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">54.5%</div>
+          <div class="rdetail">
+            <span>Seg: 28.284</span>
+            <span>Dışı: 23.617</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">ADANA</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:49.7%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">49.7%</div>
+          <div class="rdetail">
+            <span>Seg: 21.782</span>
+            <span>Dışı: 22.001</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">KONYA</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:46.0%;background:#e67e22">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#e67e22">46.0%</div>
+          <div class="rdetail">
+            <span>Seg: 15.498</span>
+            <span>Dışı: 18.183</span>
+          </div>
+        </div>
+        <div class="rr">
+          <div class="rn">DIYARBAKIR</div>
+          <div class="rb-wrap">
+            <div class="rb-fill" style="width:37.7%;background:#c0392b">
+              
+            </div>
+          </div>
+          <div class="rpct" style="color:#c0392b">37.7%</div>
+          <div class="rdetail">
+            <span>Seg: 20.447</span>
+            <span>Dışı: 33.765</span>
+          </div>
+        </div></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:16px">
+    <h3>Bölge × Segment Kırılımı (A1/A2/B/C)</h3>
+    <div class="chart-wrap tall"><canvas id="bolgeSegChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ════════════ TEMSİLCİ ════════════ -->
+<div class="page" id="pg-temsilci">
+  <div class="sec-title">Temsilci Performansı</div>
+
+  <div class="chart-grid">
+    <div class="table-card">
+      <h3>🏆 En Yüksek Segment Oranı — TOP 15</h3>
+      <table>
+        <thead><tr>
+          <th>#</th><th>Temsilci / Bölge</th>
+          <th>Seg. K+MF</th><th>Seg. Kutu</th><th>Seg. MF</th><th>Seg %</th>
+        </tr></thead>
+        <tbody><tr>
+          <td class="num">1</td>
+          <td><strong>ALİCAN ARSLAN</strong><br><small>ANKARA</small></td>
+          <td class="num green">632</td>
+          <td class="num">550</td>
+          <td class="num muted">82</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">100.0%</span></td>
+        </tr><tr>
+          <td class="num">2</td>
+          <td><strong>PINAR UYAR</strong><br><small>IZMIR</small></td>
+          <td class="num green">510</td>
+          <td class="num">450</td>
+          <td class="num muted">60</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">100.0%</span></td>
+        </tr><tr>
+          <td class="num">3</td>
+          <td><strong>ADEM ORAL</strong><br><small>BURSA</small></td>
+          <td class="num green">2.553</td>
+          <td class="num">2.273</td>
+          <td class="num muted">280</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">90.6%</span></td>
+        </tr><tr>
+          <td class="num">4</td>
+          <td><strong>HAKAN SERİM</strong><br><small>ANKARA</small></td>
+          <td class="num green">2.345</td>
+          <td class="num">2.066</td>
+          <td class="num muted">279</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">88.1%</span></td>
+        </tr><tr>
+          <td class="num">5</td>
+          <td><strong>SEMİH BOZDEMİR</strong><br><small>BURSA</small></td>
+          <td class="num green">2.834</td>
+          <td class="num">2.566</td>
+          <td class="num muted">268</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">86.6%</span></td>
+        </tr><tr>
+          <td class="num">6</td>
+          <td><strong>BETÜL MİHRİBAN ÇİĞDEM</strong><br><small>MARMARA1</small></td>
+          <td class="num green">3.840</td>
+          <td class="num">3.432</td>
+          <td class="num muted">408</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">86.3%</span></td>
+        </tr><tr>
+          <td class="num">7</td>
+          <td><strong>İSMAİL ALİ YILMAZ</strong><br><small>BURSA</small></td>
+          <td class="num green">1.709</td>
+          <td class="num">1.553</td>
+          <td class="num muted">156</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">85.1%</span></td>
+        </tr><tr>
+          <td class="num">8</td>
+          <td><strong>DİLEK ÜSTÜNDAĞ SARICALI</strong><br><small>IZMIR</small></td>
+          <td class="num green">2.564</td>
+          <td class="num">2.282</td>
+          <td class="num muted">282</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">84.8%</span></td>
+        </tr><tr>
+          <td class="num">9</td>
+          <td><strong>MEDİHA YILMAZ</strong><br><small>BURSA</small></td>
+          <td class="num green">1.453</td>
+          <td class="num">1.263</td>
+          <td class="num muted">190</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">84.1%</span></td>
+        </tr><tr>
+          <td class="num">10</td>
+          <td><strong>EMİNE İREM YERLİ</strong><br><small>MARMARA1</small></td>
+          <td class="num green">4.108</td>
+          <td class="num">3.767</td>
+          <td class="num muted">341</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">83.4%</span></td>
+        </tr><tr>
+          <td class="num">11</td>
+          <td><strong>İLKER GEVENLİ</strong><br><small>SAMSUN</small></td>
+          <td class="num green">910</td>
+          <td class="num">805</td>
+          <td class="num muted">105</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">82.7%</span></td>
+        </tr><tr>
+          <td class="num">12</td>
+          <td><strong>UMUT ŞEKERCİOĞLU</strong><br><small>MARMARA1</small></td>
+          <td class="num green">2.207</td>
+          <td class="num">1.945</td>
+          <td class="num muted">262</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">81.8%</span></td>
+        </tr><tr>
+          <td class="num">13</td>
+          <td><strong>TURAN ÖZGÜR ÖZBAY</strong><br><small>SAMSUN</small></td>
+          <td class="num green">3.106</td>
+          <td class="num">2.750</td>
+          <td class="num muted">356</td>
+          <td><span class="pill" style="background:#27ae6022;color:#27ae60">81.5%</span></td>
+        </tr><tr>
+          <td class="num">14</td>
+          <td><strong>ÖNDER ÖZKAN</strong><br><small>BURSA</small></td>
+          <td class="num green">4.824</td>
+          <td class="num">4.406</td>
+          <td class="num muted">418</td>
+          <td><span class="pill" style="background:#e67e2222;color:#e67e22">79.8%</span></td>
+        </tr><tr>
+          <td class="num">15</td>
+          <td><strong>ŞEKÜRE BOYACIOĞLU</strong><br><small>BURSA</small></td>
+          <td class="num green">2.847</td>
+          <td class="num">2.575</td>
+          <td class="num muted">272</td>
+          <td><span class="pill" style="background:#e67e2222;color:#e67e22">78.4%</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+    <div class="table-card">
+      <h3>⚠️ Gelişim Gerektiren — Düşük Segment Oranı</h3>
+      <table>
+        <thead><tr>
+          <th>#</th><th>Temsilci / Bölge</th>
+          <th>Dışı K+MF</th><th>Dışı Kutu</th><th>Dışı MF</th><th>Seg %</th>
+        </tr></thead>
+        <tbody><tr>
+          <td class="num">1</td>
+          <td><strong>AMİNE BOZAN</strong><br><small>DIYARBAKIR</small></td>
+          <td class="num">4.159</td>
+          <td class="num">3.729</td>
+          <td class="num muted">430</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">11.4%</span></td>
+        </tr><tr>
+          <td class="num">2</td>
+          <td><strong>MEHMET SELİM YARDIMCI</strong><br><small>DIYARBAKIR</small></td>
+          <td class="num">8.263</td>
+          <td class="num">7.236</td>
+          <td class="num muted">1.027</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">21.3%</span></td>
+        </tr><tr>
+          <td class="num">3</td>
+          <td><strong>AHMET ERAYDIN</strong><br><small>SAMSUN</small></td>
+          <td class="num">1.879</td>
+          <td class="num">1.685</td>
+          <td class="num muted">194</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">23.2%</span></td>
+        </tr><tr>
+          <td class="num">4</td>
+          <td><strong>TUĞÇE YILMAZ</strong><br><small>KONYA</small></td>
+          <td class="num">2.553</td>
+          <td class="num">2.273</td>
+          <td class="num muted">280</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">27.0%</span></td>
+        </tr><tr>
+          <td class="num">5</td>
+          <td><strong>MURAT SIRMA</strong><br><small>KONYA</small></td>
+          <td class="num">2.770</td>
+          <td class="num">2.450</td>
+          <td class="num muted">320</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">28.7%</span></td>
+        </tr><tr>
+          <td class="num">6</td>
+          <td><strong>AZİZ KOLA</strong><br><small>KONYA</small></td>
+          <td class="num">1.523</td>
+          <td class="num">1.340</td>
+          <td class="num muted">183</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">30.0%</span></td>
+        </tr><tr>
+          <td class="num">7</td>
+          <td><strong>ÖMER ERYILDIZ</strong><br><small>DIYARBAKIR</small></td>
+          <td class="num">7.097</td>
+          <td class="num">6.328</td>
+          <td class="num muted">769</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">32.4%</span></td>
+        </tr><tr>
+          <td class="num">8</td>
+          <td><strong>MİRSAT MÜDÜROĞLU</strong><br><small>ADANA</small></td>
+          <td class="num">7.971</td>
+          <td class="num">6.952</td>
+          <td class="num muted">1.019</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">34.9%</span></td>
+        </tr><tr>
+          <td class="num">9</td>
+          <td><strong>YAŞAR ÇETİN</strong><br><small>ANKARA</small></td>
+          <td class="num">2.603</td>
+          <td class="num">2.310</td>
+          <td class="num muted">293</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">35.8%</span></td>
+        </tr><tr>
+          <td class="num">10</td>
+          <td><strong>YILMAZ SAYIN</strong><br><small>MARMARA2</small></td>
+          <td class="num">2.207</td>
+          <td class="num">1.940</td>
+          <td class="num muted">267</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">36.5%</span></td>
+        </tr><tr>
+          <td class="num">11</td>
+          <td><strong>ÖZER AĞAOĞLU</strong><br><small>IZMIR</small></td>
+          <td class="num">1.335</td>
+          <td class="num">1.200</td>
+          <td class="num muted">135</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">39.8%</span></td>
+        </tr><tr>
+          <td class="num">12</td>
+          <td><strong>MUHAMMET KALELİ</strong><br><small>SAMSUN</small></td>
+          <td class="num">4.840</td>
+          <td class="num">4.327</td>
+          <td class="num muted">513</td>
+          <td><span class="pill" style="background:#c0392b22;color:#c0392b">40.1%</span></td>
+        </tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <h3>Temsilci Segment Oranı Dağılımı (Kutu+MF bazlı, TOP 30)</h3>
+    <div class="chart-wrap" style=""><canvas id="repChart"></canvas></div>
+  </div>
+</div>
+
+<!-- ════════════ ÜRÜN ════════════ -->
+<div class="page" id="pg-urun">
+  <div class="sec-title">Ürün Bazlı Analiz</div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <h3>Ürün — Kutu+MF Dağılımı</h3>
+      <div class="chart-wrap tall"><canvas id="urunChart"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Ürün — MF Oranı (%)</h3>
+      <div class="chart-wrap short"><canvas id="urunMfChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <h3>Ürün Detay Tablosu — Segmentli vs Segment Dışı</h3>
+    <table>
+      <thead><tr>
+        <th>Ürün</th><th>Seg. K+MF</th><th>Seg. Kutu</th><th>Seg. MF</th>
+        <th>Dışı K+MF</th><th>Hacim Barı / Seg %</th>
+      </tr></thead>
+      <tbody><tr>
+          <td><strong>FERRO SANOL DUO</strong></td>
+          <td class="num green">228.051</td>
+          <td class="num">202.359</td>
+          <td class="num muted">25.692</td>
+          <td class="num">184.725</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:100%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">55% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>MONOKET LONG</strong></td>
+          <td class="num green">8.277</td>
+          <td class="num">8.268</td>
+          <td class="num muted">9</td>
+          <td class="num">3.628</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:3%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">70% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>BIZMOPEN</strong></td>
+          <td class="num green">3.365</td>
+          <td class="num">3.087</td>
+          <td class="num muted">278</td>
+          <td class="num">3.505</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:2%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">49% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>BATTICON</strong></td>
+          <td class="num green">3.503</td>
+          <td class="num">1.850</td>
+          <td class="num muted">1.653</td>
+          <td class="num">3.290</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:2%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">52% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>SUTRIL NEO</strong></td>
+          <td class="num green">3.592</td>
+          <td class="num">3.592</td>
+          <td class="num muted">0</td>
+          <td class="num">1.436</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:1%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">71% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>MONOKET 20</strong></td>
+          <td class="num green">926</td>
+          <td class="num">926</td>
+          <td class="num muted">0</td>
+          <td class="num">444</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:0%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">68% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>BRONKOLIN 300</strong></td>
+          <td class="num green">239</td>
+          <td class="num">239</td>
+          <td class="num muted">0</td>
+          <td class="num">134</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:0%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">64% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>MONOKET 40</strong></td>
+          <td class="num green">163</td>
+          <td class="num">163</td>
+          <td class="num muted">0</td>
+          <td class="num">56</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:0%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">74% segmentli</span>
+          </td>
+        </tr><tr>
+          <td><strong>ENIT</strong></td>
+          <td class="num green">167</td>
+          <td class="num">167</td>
+          <td class="num muted">0</td>
+          <td class="num">45</td>
+          <td>
+            <div class="bar-mini"><div class="bar-fill" style="width:0%;background:#2980b9"></div></div>
+            <span style="font-size:10px;color:#888">79% segmentli</span>
+          </td>
+        </tr></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════ ÖNGÖRÜLER ════════════ -->
+<div class="page" id="pg-ongoruler">
+  <div class="sec-title">Analitik Tespitler & Öngörüler</div>
+
+  <div class="insight-grid" style="margin-bottom:24px">
+    <div class="ic g">
+      <div class="ico">✅</div>
+      <h4>Segmentli Oran Güçlü</h4>
+      <p>2026 YTD itibarıyla segmentli kutu+MF oranı <strong>%55.7</strong>. 
+      BURSA bölgesi <strong>%79.5</strong> ile model bölge konumunda. 
+      Bu bölgenin eczane ilişki yaklaşımı diğer bölgelere aktarılabilir.</p>
+    </div>
+    <div class="ic r">
+      <div class="ico">🚨</div>
+      <h4>DIYARBAKIR — Kritik Alan</h4>
+      <p>DIYARBAKIR bölgesinde segmentli oran yalnızca <strong>%37.7</strong>. 
+      Segment dışı satışlar dominant. Bu bölgede segmentasyon genişletme stratejisi ve 
+      temsilci koçluğu acil öncelik taşıyor.</p>
+    </div>
+    <div class="ic y">
+      <div class="ico">⚠️</div>
+      <h4>Şubat Spike Analizi</h4>
+      <p>Şubat 2026'de kutu+MF <strong>211.740</strong> ile zirve yaptı. 
+      Mart'ta <strong>%42.2</strong> düşüş yaşandı. Bu dalgalanma kampanya/stoklama 
+      etkisine işaret ediyor. Sürdürülebilirlik Q2'de izlenmeli.</p>
+    </div>
+    <div class="ic b">
+      <div class="ico">📌</div>
+      <h4>MF Kullanım Verimi</h4>
+      <p>Toplam MF oranı <strong>%11.2</strong>. Satış şartı 100+10 kullanan siparişlerde 
+      MF oranı %10 ile sabit. Daha yüksek şartların kullanımı (300+45, 500+75) arttırılırsa 
+      MF verimi ve müşteri sadakati gelişebilir.</p>
+    </div>
+    <div class="ic g">
+      <div class="ico">🌟</div>
+      <h4>Yüksek Performanslı Temsilciler</h4>
+      <p>TOP 3 temsilci segment oranında <strong>%85+ </strong> başarı gösteriyor. 
+      Bu temsilcilerin eczane ziyaret sıklığı ve sipariş alma yaklaşımları 
+      coaching modeli olarak sistematize edilebilir.</p>
+    </div>
+    <div class="ic r">
+      <div class="ico">🔴</div>
+      <h4>Düşük Segment Oranı — Potansiyel Kayıp</h4>
+      <p>Segment oranı %35 altındaki, 5.000+ kutu+MF hacimli temsilcilerde 
+      segment dışı satışların %50'si segmentle karşılanabilse 
+      <strong>+11.666 kutu+MF</strong> ek segmentli hacim oluşur.</p>
+    </div>
+  </div>
+
+  <div class="fc-section">
+    <h2>🔮 Öngörü Projeksiyonları — Sonraki Dönem</h2>
+    <div class="fc-sub">Mevcut dönem ortalaması ve yıl içi sezonalite eğrisine dayalı hesaplama</div>
+    <div class="fc-grid">
+      <div class="fc-card hl">
+        <h4>Yıl Sonu 2026 Proj. (K+MF)</h4>
+        <div class="fval">1.782.184</div>
+        <div class="fdesc">Aylık ortalama 148.515 kutu+MF × 12 ay. 
+        Önceki yıl: <strong>1.428.696</strong>. 
+        YoY beklenen artış: <strong>%24.7</strong></div>
+      </div>
+      <div class="fc-card">
+        <h4>Sonraki Çeyrek (Q) Tahmini</h4>
+        <div class="fval">499.012</div>
+        <div class="fdesc">Sezonalite faktörü +%12 uygulandı. 
+        Haziran zirvesi dahil. Segmentli hedef: <strong>%60.7</strong></div>
+      </div>
+      <div class="fc-card">
+        <h4>Temsilci Potansiyel Kazanım</h4>
+        <div class="fval">11.666</div>
+        <div class="fdesc">Düşük segment oranlı büyük hacimli temsilcilerin 
+        dönüşüm potansiyeli (kutu+MF). Koçluk ile ulaşılabilir.</div>
+      </div>
+      <div class="fc-card">
+        <h4>Kritik Bölge: DIYARBAKIR</h4>
+        <div class="fval">%37.7</div>
+        <div class="fdesc">Mevcut segment oranı. Hedef %50+ için bölgede 
+        seleksiyon kapsamı genişletilmeli, temsilci segment bilinci artırılmalı.</div>
+      </div>
+      <div class="fc-card hl">
+        <h4>Segment Oranı Hedefi</h4>
+        <div class="fval">%60.7</div>
+        <div class="fdesc">Mevcut: <strong>%55.7</strong>. 
+        +5 puan artış ile ek segmentli hacim ~19.726 kutu+MF 
+        segmentli kolona geçiş yapabilir.</div>
+      </div>
+      <div class="fc-card">
+        <h4>MF Optimizasyon Hedefi</h4>
+        <div class="fval">%13.2</div>
+        <div class="fdesc">Mevcut MF oran: <strong>%11.2</strong>. 
+        Büyük sipariş şartlarına (100+10, 300+45) yönlendirme ile MF verimliliği 
+        2 puan artırılabilir.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div><!-- /container -->
+
+<div class="footer">
+  IDS GRUP 1 Sipariş Analizi · Durum: Depo Faturaladı · 2026 YTD · 05.04.2026 22:16 · Otomatik üretilmiştir
+</div>
+
+<script>
+// ─── VERİ ─────────────────────────────────────────────────────────────────────
+const D = {"stats": {"yil": 2026, "prev_yil": 2025, "toplam_kutu_mf": 445546, "toplam_kutu": 395594, "toplam_mf": 49952, "toplam_siparis": 5943, "seg_kutu_mf": 248283, "seg_kutu": 220651, "seg_mf": 27632, "ns_kutu_mf": 197263, "ns_kutu": 174943, "ns_mf": 22320, "seg_oran": 55.7, "mf_oran": 11.2, "prev_kutu_mf": 1428696, "eczane_count": 2132, "rep_count": 95, "aktif_ay": 3}, "monthly_cur": [{"ay": "Ocak", "ay_no": 1, "yil": 2026, "seg_kutu": 56416, "seg_mf": 6708, "seg_kutu_mf": 63124, "seg_siparis": 785, "ns_kutu": 43212, "ns_mf": 5050, "ns_kutu_mf": 48262, "ns_siparis": 702}, {"ay": "Şubat", "ay_no": 2, "yil": 2026, "seg_kutu": 104988, "seg_mf": 13848, "seg_kutu_mf": 118836, "seg_siparis": 1453, "ns_kutu": 81784, "ns_mf": 11120, "ns_kutu_mf": 92904, "ns_siparis": 1207}, {"ay": "Mart", "ay_no": 3, "yil": 2026, "seg_kutu": 59247, "seg_mf": 7076, "seg_kutu_mf": 66323, "seg_siparis": 963, "ns_kutu": 49947, "ns_mf": 6150, "ns_kutu_mf": 56097, "ns_siparis": 833}], "monthly_prev": [{"ay": "Ocak", "ay_no": 1, "yil": 2025, "seg_kutu": 42141, "seg_mf": 4475, "seg_kutu_mf": 46616, "seg_siparis": 760, "ns_kutu": 27903, "ns_mf": 2809, "ns_kutu_mf": 30712, "ns_siparis": 643}, {"ay": "Şubat", "ay_no": 2, "yil": 2025, "seg_kutu": 39687, "seg_mf": 4203, "seg_kutu_mf": 43890, "seg_siparis": 776, "ns_kutu": 26852, "ns_mf": 2795, "ns_kutu_mf": 29647, "ns_siparis": 556}, {"ay": "Mart", "ay_no": 3, "yil": 2025, "seg_kutu": 27903, "seg_mf": 2780, "seg_kutu_mf": 30683, "seg_siparis": 553, "ns_kutu": 21484, "ns_mf": 2176, "ns_kutu_mf": 23660, "ns_siparis": 484}, {"ay": "Nisan", "ay_no": 4, "yil": 2025, "seg_kutu": 50858, "seg_mf": 5285, "seg_kutu_mf": 56143, "seg_siparis": 910, "ns_kutu": 34915, "ns_mf": 3611, "ns_kutu_mf": 38526, "ns_siparis": 795}, {"ay": "Mayıs", "ay_no": 5, "yil": 2025, "seg_kutu": 53567, "seg_mf": 6000, "seg_kutu_mf": 59567, "seg_siparis": 918, "ns_kutu": 41661, "ns_mf": 4727, "ns_kutu_mf": 46388, "ns_siparis": 740}, {"ay": "Haziran", "ay_no": 6, "yil": 2025, "seg_kutu": 68759, "seg_mf": 7858, "seg_kutu_mf": 76617, "seg_siparis": 1228, "ns_kutu": 39631, "ns_mf": 4287, "ns_kutu_mf": 43918, "ns_siparis": 926}, {"ay": "Temmuz", "ay_no": 7, "yil": 2025, "seg_kutu": 56178, "seg_mf": 6497, "seg_kutu_mf": 62675, "seg_siparis": 973, "ns_kutu": 41538, "ns_mf": 4828, "ns_kutu_mf": 46366, "ns_siparis": 726}, {"ay": "Ağustos", "ay_no": 8, "yil": 2025, "seg_kutu": 68753, "seg_mf": 8144, "seg_kutu_mf": 76897, "seg_siparis": 999, "ns_kutu": 51477, "ns_mf": 6054, "ns_kutu_mf": 57531, "ns_siparis": 875}, {"ay": "Eylül", "ay_no": 9, "yil": 2025, "seg_kutu": 111134, "seg_mf": 13287, "seg_kutu_mf": 124421, "seg_siparis": 1507, "ns_kutu": 90722, "ns_mf": 11079, "ns_kutu_mf": 101801, "ns_siparis": 1286}, {"ay": "Ekim", "ay_no": 10, "yil": 2025, "seg_kutu": 83786, "seg_mf": 10159, "seg_kutu_mf": 93945, "seg_siparis": 1056, "ns_kutu": 50768, "ns_mf": 5816, "ns_kutu_mf": 56584, "ns_siparis": 810}, {"ay": "Kasım", "ay_no": 11, "yil": 2025, "seg_kutu": 61350, "seg_mf": 6918, "seg_kutu_mf": 68268, "seg_siparis": 1072, "ns_kutu": 49730, "ns_mf": 5791, "ns_kutu_mf": 55521, "ns_siparis": 822}, {"ay": "Aralık", "ay_no": 12, "yil": 2025, "seg_kutu": 83882, "seg_mf": 8890, "seg_kutu_mf": 92772, "seg_siparis": 1425, "ns_kutu": 58914, "ns_mf": 6634, "ns_kutu_mf": 65548, "ns_siparis": 1074}], "bolge": {"ADANA": {"seg_kutu": 19437, "seg_mf": 2345, "seg_kutu_mf": 21782, "ns_kutu": 19433, "ns_mf": 2568, "ns_kutu_mf": 22001, "segments": {"A1": {"kutu": 4428, "mf": 606, "kutu_mf": 5034}, "A2": {"kutu": 3912, "mf": 430, "kutu_mf": 4342}, "B": {"kutu": 7288, "mf": 845, "kutu_mf": 8133}, "C": {"kutu": 3809, "mf": 464, "kutu_mf": 4273}}, "seg_oran": 49.7}, "ANKARA": {"seg_kutu": 44187, "seg_mf": 5632, "seg_kutu_mf": 49819, "ns_kutu": 29965, "ns_mf": 3824, "ns_kutu_mf": 33789, "segments": {"A1": {"kutu": 10733, "mf": 1379, "kutu_mf": 12112}, "A2": {"kutu": 8976, "mf": 1071, "kutu_mf": 10047}, "B": {"kutu": 17271, "mf": 2254, "kutu_mf": 19525}, "C": {"kutu": 7207, "mf": 928, "kutu_mf": 8135}}, "seg_oran": 59.6}, "BURSA": {"seg_kutu": 19982, "seg_mf": 2116, "seg_kutu_mf": 22098, "ns_kutu": 5171, "ns_mf": 528, "ns_kutu_mf": 5699, "segments": {"A1": {"kutu": 6024, "mf": 675, "kutu_mf": 6699}, "A2": {"kutu": 3831, "mf": 344, "kutu_mf": 4175}, "B": {"kutu": 8118, "mf": 903, "kutu_mf": 9021}, "C": {"kutu": 2009, "mf": 194, "kutu_mf": 2203}}, "seg_oran": 79.5}, "DIYARBAKIR": {"seg_kutu": 18215, "seg_mf": 2232, "seg_kutu_mf": 20447, "ns_kutu": 30085, "ns_mf": 3680, "ns_kutu_mf": 33765, "segments": {"A1": {"kutu": 1907, "mf": 242, "kutu_mf": 2149}, "A2": {"kutu": 3815, "mf": 582, "kutu_mf": 4397}, "B": {"kutu": 7135, "mf": 817, "kutu_mf": 7952}, "C": {"kutu": 5358, "mf": 591, "kutu_mf": 5949}}, "seg_oran": 37.7}, "IZMIR": {"seg_kutu": 19737, "seg_mf": 2410, "seg_kutu_mf": 22147, "ns_kutu": 15484, "ns_mf": 1999, "ns_kutu_mf": 17483, "segments": {"A1": {"kutu": 4251, "mf": 535, "kutu_mf": 4786}, "A2": {"kutu": 7475, "mf": 930, "kutu_mf": 8405}, "B": {"kutu": 5362, "mf": 669, "kutu_mf": 6031}, "C": {"kutu": 2649, "mf": 276, "kutu_mf": 2925}}, "seg_oran": 55.9}, "KONYA": {"seg_kutu": 13888, "seg_mf": 1610, "seg_kutu_mf": 15498, "ns_kutu": 16191, "ns_mf": 1992, "ns_kutu_mf": 18183, "segments": {"A1": {"kutu": 2549, "mf": 369, "kutu_mf": 2918}, "A2": {"kutu": 3837, "mf": 455, "kutu_mf": 4292}, "B": {"kutu": 3492, "mf": 346, "kutu_mf": 3838}, "C": {"kutu": 4010, "mf": 440, "kutu_mf": 4450}}, "seg_oran": 46.0}, "MARMARA1": {"seg_kutu": 34081, "seg_mf": 4536, "seg_kutu_mf": 38617, "ns_kutu": 17615, "ns_mf": 2441, "ns_kutu_mf": 20056, "segments": {"A1": {"kutu": 11050, "mf": 1568, "kutu_mf": 12618}, "A2": {"kutu": 9564, "mf": 1214, "kutu_mf": 10778}, "B": {"kutu": 9887, "mf": 1318, "kutu_mf": 11205}, "C": {"kutu": 3580, "mf": 436, "kutu_mf": 4016}}, "seg_oran": 65.8}, "MARMARA2": {"seg_kutu": 25861, "seg_mf": 3730, "seg_kutu_mf": 29591, "ns_kutu": 19907, "ns_mf": 2763, "ns_kutu_mf": 22670, "segments": {"A1": {"kutu": 6707, "mf": 957, "kutu_mf": 7664}, "A2": {"kutu": 5788, "mf": 932, "kutu_mf": 6720}, "B": {"kutu": 10803, "mf": 1410, "kutu_mf": 12213}, "C": {"kutu": 2563, "mf": 431, "kutu_mf": 2994}}, "seg_oran": 56.6}, "SAMSUN": {"seg_kutu": 25263, "seg_mf": 3021, "seg_kutu_mf": 28284, "ns_kutu": 21092, "ns_mf": 2525, "ns_kutu_mf": 23617, "segments": {"A1": {"kutu": 3225, "mf": 355, "kutu_mf": 3580}, "A2": {"kutu": 5972, "mf": 718, "kutu_mf": 6690}, "B": {"kutu": 11798, "mf": 1403, "kutu_mf": 13201}, "C": {"kutu": 4268, "mf": 545, "kutu_mf": 4813}}, "seg_oran": 54.5}}, "rep_top": [{"isim": "ALİCAN ARSLAN", "bolge": "ANKARA", "seg_kutu": 550, "seg_mf": 82, "seg_kutu_mf": 632, "seg_siparis": 2, "ns_kutu": 0, "ns_mf": 0, "ns_kutu_mf": 0, "ns_siparis": 0, "toplam_kutu_mf": 632, "seg_oran": 100.0}, {"isim": "PINAR UYAR", "bolge": "IZMIR", "seg_kutu": 450, "seg_mf": 60, "seg_kutu_mf": 510, "seg_siparis": 3, "ns_kutu": 0, "ns_mf": 0, "ns_kutu_mf": 0, "ns_siparis": 0, "toplam_kutu_mf": 510, "seg_oran": 100.0}, {"isim": "ADEM ORAL", "bolge": "BURSA", "seg_kutu": 2273, "seg_mf": 280, "seg_kutu_mf": 2553, "seg_siparis": 25, "ns_kutu": 245, "ns_mf": 21, "ns_kutu_mf": 266, "ns_siparis": 6, "toplam_kutu_mf": 2819, "seg_oran": 90.6}, {"isim": "HAKAN SERİM", "bolge": "ANKARA", "seg_kutu": 2066, "seg_mf": 279, "seg_kutu_mf": 2345, "seg_siparis": 18, "ns_kutu": 290, "ns_mf": 27, "ns_kutu_mf": 317, "ns_siparis": 7, "toplam_kutu_mf": 2662, "seg_oran": 88.1}, {"isim": "SEMİH BOZDEMİR", "bolge": "BURSA", "seg_kutu": 2566, "seg_mf": 268, "seg_kutu_mf": 2834, "seg_siparis": 64, "ns_kutu": 400, "ns_mf": 40, "ns_kutu_mf": 440, "ns_siparis": 8, "toplam_kutu_mf": 3274, "seg_oran": 86.6}, {"isim": "BETÜL MİHRİBAN ÇİĞDEM", "bolge": "MARMARA1", "seg_kutu": 3432, "seg_mf": 408, "seg_kutu_mf": 3840, "seg_siparis": 49, "ns_kutu": 564, "ns_mf": 45, "ns_kutu_mf": 609, "ns_siparis": 29, "toplam_kutu_mf": 4449, "seg_oran": 86.3}, {"isim": "İSMAİL ALİ YILMAZ", "bolge": "BURSA", "seg_kutu": 1553, "seg_mf": 156, "seg_kutu_mf": 1709, "seg_siparis": 20, "ns_kutu": 270, "ns_mf": 30, "ns_kutu_mf": 300, "ns_siparis": 5, "toplam_kutu_mf": 2009, "seg_oran": 85.1}, {"isim": "DİLEK ÜSTÜNDAĞ SARICALI", "bolge": "IZMIR", "seg_kutu": 2282, "seg_mf": 282, "seg_kutu_mf": 2564, "seg_siparis": 43, "ns_kutu": 405, "ns_mf": 56, "ns_kutu_mf": 461, "ns_siparis": 6, "toplam_kutu_mf": 3025, "seg_oran": 84.8}, {"isim": "MEDİHA YILMAZ", "bolge": "BURSA", "seg_kutu": 1263, "seg_mf": 190, "seg_kutu_mf": 1453, "seg_siparis": 15, "ns_kutu": 250, "ns_mf": 25, "ns_kutu_mf": 275, "ns_siparis": 3, "toplam_kutu_mf": 1728, "seg_oran": 84.1}, {"isim": "EMİNE İREM YERLİ", "bolge": "MARMARA1", "seg_kutu": 3767, "seg_mf": 341, "seg_kutu_mf": 4108, "seg_siparis": 93, "ns_kutu": 747, "ns_mf": 73, "ns_kutu_mf": 820, "ns_siparis": 20, "toplam_kutu_mf": 4928, "seg_oran": 83.4}, {"isim": "İLKER GEVENLİ", "bolge": "SAMSUN", "seg_kutu": 805, "seg_mf": 105, "seg_kutu_mf": 910, "seg_siparis": 6, "ns_kutu": 175, "ns_mf": 16, "ns_kutu_mf": 191, "ns_siparis": 4, "toplam_kutu_mf": 1101, "seg_oran": 82.7}, {"isim": "UMUT ŞEKERCİOĞLU", "bolge": "MARMARA1", "seg_kutu": 1945, "seg_mf": 262, "seg_kutu_mf": 2207, "seg_siparis": 17, "ns_kutu": 450, "ns_mf": 42, "ns_kutu_mf": 492, "ns_siparis": 10, "toplam_kutu_mf": 2699, "seg_oran": 81.8}, {"isim": "TURAN ÖZGÜR ÖZBAY", "bolge": "SAMSUN", "seg_kutu": 2750, "seg_mf": 356, "seg_kutu_mf": 3106, "seg_siparis": 29, "ns_kutu": 613, "ns_mf": 90, "ns_kutu_mf": 703, "ns_siparis": 16, "toplam_kutu_mf": 3809, "seg_oran": 81.5}, {"isim": "ÖNDER ÖZKAN", "bolge": "BURSA", "seg_kutu": 4406, "seg_mf": 418, "seg_kutu_mf": 4824, "seg_siparis": 123, "ns_kutu": 1141, "ns_mf": 78, "ns_kutu_mf": 1219, "ns_siparis": 61, "toplam_kutu_mf": 6043, "seg_oran": 79.8}, {"isim": "ŞEKÜRE BOYACIOĞLU", "bolge": "BURSA", "seg_kutu": 2575, "seg_mf": 272, "seg_kutu_mf": 2847, "seg_siparis": 29, "ns_kutu": 700, "ns_mf": 85, "ns_kutu_mf": 785, "ns_siparis": 8, "toplam_kutu_mf": 3632, "seg_oran": 78.4}], "rep_bottom": [{"isim": "AMİNE BOZAN", "bolge": "DIYARBAKIR", "seg_kutu": 500, "seg_mf": 37, "seg_kutu_mf": 537, "seg_siparis": 20, "ns_kutu": 3729, "ns_mf": 430, "ns_kutu_mf": 4159, "ns_siparis": 81, "toplam_kutu_mf": 4696, "seg_oran": 11.4}, {"isim": "MEHMET SELİM YARDIMCI", "bolge": "DIYARBAKIR", "seg_kutu": 1965, "seg_mf": 270, "seg_kutu_mf": 2235, "seg_siparis": 18, "ns_kutu": 7236, "ns_mf": 1027, "ns_kutu_mf": 8263, "ns_siparis": 44, "toplam_kutu_mf": 10498, "seg_oran": 21.3}, {"isim": "AHMET ERAYDIN", "bolge": "SAMSUN", "seg_kutu": 503, "seg_mf": 65, "seg_kutu_mf": 568, "seg_siparis": 5, "ns_kutu": 1685, "ns_mf": 194, "ns_kutu_mf": 1879, "ns_siparis": 29, "toplam_kutu_mf": 2447, "seg_oran": 23.2}, {"isim": "TUĞÇE YILMAZ", "bolge": "KONYA", "seg_kutu": 867, "seg_mf": 79, "seg_kutu_mf": 946, "seg_siparis": 27, "ns_kutu": 2273, "ns_mf": 280, "ns_kutu_mf": 2553, "ns_siparis": 29, "toplam_kutu_mf": 3499, "seg_oran": 27.0}, {"isim": "MURAT SIRMA", "bolge": "KONYA", "seg_kutu": 1000, "seg_mf": 115, "seg_kutu_mf": 1115, "seg_siparis": 15, "ns_kutu": 2450, "ns_mf": 320, "ns_kutu_mf": 2770, "ns_siparis": 23, "toplam_kutu_mf": 3885, "seg_oran": 28.7}, {"isim": "AZİZ KOLA", "bolge": "KONYA", "seg_kutu": 610, "seg_mf": 43, "seg_kutu_mf": 653, "seg_siparis": 21, "ns_kutu": 1340, "ns_mf": 183, "ns_kutu_mf": 1523, "ns_siparis": 10, "toplam_kutu_mf": 2176, "seg_oran": 30.0}, {"isim": "ÖMER ERYILDIZ", "bolge": "DIYARBAKIR", "seg_kutu": 3011, "seg_mf": 398, "seg_kutu_mf": 3409, "seg_siparis": 44, "ns_kutu": 6328, "ns_mf": 769, "ns_kutu_mf": 7097, "ns_siparis": 124, "toplam_kutu_mf": 10506, "seg_oran": 32.4}, {"isim": "MİRSAT MÜDÜROĞLU", "bolge": "ADANA", "seg_kutu": 3783, "seg_mf": 487, "seg_kutu_mf": 4270, "seg_siparis": 48, "ns_kutu": 6952, "ns_mf": 1019, "ns_kutu_mf": 7971, "ns_siparis": 61, "toplam_kutu_mf": 12241, "seg_oran": 34.9}, {"isim": "YAŞAR ÇETİN", "bolge": "ANKARA", "seg_kutu": 1290, "seg_mf": 160, "seg_kutu_mf": 1450, "seg_siparis": 15, "ns_kutu": 2310, "ns_mf": 293, "ns_kutu_mf": 2603, "ns_siparis": 21, "toplam_kutu_mf": 4053, "seg_oran": 35.8}, {"isim": "YILMAZ SAYIN", "bolge": "MARMARA2", "seg_kutu": 1120, "seg_mf": 151, "seg_kutu_mf": 1271, "seg_siparis": 8, "ns_kutu": 1940, "ns_mf": 267, "ns_kutu_mf": 2207, "ns_siparis": 14, "toplam_kutu_mf": 3478, "seg_oran": 36.5}, {"isim": "ÖZER AĞAOĞLU", "bolge": "IZMIR", "seg_kutu": 798, "seg_mf": 86, "seg_kutu_mf": 884, "seg_siparis": 13, "ns_kutu": 1200, "ns_mf": 135, "ns_kutu_mf": 1335, "ns_siparis": 12, "toplam_kutu_mf": 2219, "seg_oran": 39.8}, {"isim": "MUHAMMET KALELİ", "bolge": "SAMSUN", "seg_kutu": 2878, "seg_mf": 367, "seg_kutu_mf": 3245, "seg_siparis": 35, "ns_kutu": 4327, "ns_mf": 513, "ns_kutu_mf": 4840, "ns_siparis": 83, "toplam_kutu_mf": 8085, "seg_oran": 40.1}], "urunler": [{"urun": "FERRO SANOL DUO", "seg_kutu": 202359, "seg_mf": 25692, "seg_kutu_mf": 228051, "ns_kutu": 164260, "ns_mf": 20465, "ns_kutu_mf": 184725}, {"urun": "MONOKET LONG", "seg_kutu": 8268, "seg_mf": 9, "seg_kutu_mf": 8277, "ns_kutu": 3627, "ns_mf": 1, "ns_kutu_mf": 3628}, {"urun": "BIZMOPEN", "seg_kutu": 3087, "seg_mf": 278, "seg_kutu_mf": 3365, "ns_kutu": 3197, "ns_mf": 308, "ns_kutu_mf": 3505}, {"urun": "BATTICON", "seg_kutu": 1850, "seg_mf": 1653, "seg_kutu_mf": 3503, "ns_kutu": 1744, "ns_mf": 1546, "ns_kutu_mf": 3290}, {"urun": "SUTRIL NEO", "seg_kutu": 3592, "seg_mf": 0, "seg_kutu_mf": 3592, "ns_kutu": 1436, "ns_mf": 0, "ns_kutu_mf": 1436}, {"urun": "MONOKET 20", "seg_kutu": 926, "seg_mf": 0, "seg_kutu_mf": 926, "ns_kutu": 444, "ns_mf": 0, "ns_kutu_mf": 444}, {"urun": "BRONKOLIN 300", "seg_kutu": 239, "seg_mf": 0, "seg_kutu_mf": 239, "ns_kutu": 134, "ns_mf": 0, "ns_kutu_mf": 134}, {"urun": "MONOKET 40", "seg_kutu": 163, "seg_mf": 0, "seg_kutu_mf": 163, "ns_kutu": 56, "ns_mf": 0, "ns_kutu_mf": 56}, {"urun": "ENIT", "seg_kutu": 167, "seg_mf": 0, "seg_kutu_mf": 167, "ns_kutu": 45, "ns_mf": 0, "ns_kutu_mf": 45}], "satis_sarti": [{"sart": "-", "seg_kutu": 105871, "seg_mf": 11848, "seg_kutu_mf": 117719, "ns_kutu": 80465, "ns_mf": 9430, "ns_kutu_mf": 89895}, {"sart": "100+10", "seg_kutu": 81870, "seg_mf": 11213, "seg_kutu_mf": 93083, "ns_kutu": 57308, "ns_mf": 8115, "ns_kutu_mf": 65423}, {"sart": "50+5", "seg_kutu": 27910, "seg_mf": 2791, "seg_kutu_mf": 30701, "ns_kutu": 30750, "ns_mf": 3075, "ns_kutu_mf": 33825}, {"sart": "20+1", "seg_kutu": 2040, "seg_mf": 102, "seg_kutu_mf": 2142, "ns_kutu": 3680, "ns_mf": 184, "ns_kutu_mf": 3864}, {"sart": "50+50", "seg_kutu": 1000, "seg_mf": 1000, "seg_kutu_mf": 2000, "ns_kutu": 700, "ns_mf": 700, "ns_kutu_mf": 1400}, {"sart": "20+10", "seg_kutu": 530, "seg_mf": 440, "seg_kutu_mf": 970, "ns_kutu": 700, "ns_mf": 600, "ns_kutu_mf": 1300}, {"sart": "50+7", "seg_kutu": 800, "seg_mf": 112, "seg_kutu_mf": 912, "ns_kutu": 1000, "ns_mf": 140, "ns_kutu_mf": 1140}, {"sart": "20+2", "seg_kutu": 460, "seg_mf": 46, "seg_kutu_mf": 506, "ns_kutu": 200, "ns_mf": 20, "ns_kutu_mf": 220}, {"sart": "10+4", "seg_kutu": 170, "seg_mf": 80, "seg_kutu_mf": 250, "ns_kutu": 140, "ns_mf": 56, "ns_kutu_mf": 196}], "segment_detay": [{"segment": "-", "kutu": 174943, "mf": 22320, "kutu_mf": 197263, "siparis": 2742}, {"segment": "A1", "kutu": 50874, "mf": 6686, "kutu_mf": 57560, "siparis": 498}, {"segment": "A2", "kutu": 53170, "mf": 6676, "kutu_mf": 59846, "siparis": 819}, {"segment": "B", "kutu": 81154, "mf": 9965, "kutu_mf": 91119, "siparis": 1271}, {"segment": "C", "kutu": 35453, "mf": 4305, "kutu_mf": 39758, "siparis": 613}], "forecasts": {"ay_ort_km": 148515, "yil_sonu_proj": 1782184, "prev_yil_total": 1428696, "yoy_artis": 24.7, "q2_tahmin": 499012, "seg_oran_hedef": 60.7, "low_rep_potential": 11666, "worst_bolge": "DIYARBAKIR", "worst_bolge_oran": 37.7, "best_bolge": "BURSA", "best_bolge_oran": 79.5, "subat_spike": 211740, "mart_dusus": 42.2}};
+const CUR_YIL = 2026;
+const PREV_YIL = 2025;
+
+// ─── SAYFA NAVİGASYON ─────────────────────────────────────────────────────────
+function showPage(id, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('pg-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'bolge' && !window._bolgeReady) { initBolgeCharts(); window._bolgeReady = true; }
+  if (id === 'temsilci' && !window._repReady) { initRepChart(); window._repReady = true; }
+  if (id === 'urun' && !window._urunReady) { initUrunCharts(); window._urunReady = true; }
+}
+
+// ─── METRİK ──────────────────────────────────────────────────────────────────
+let curMetric = 'kutu_mf';
+let curMetric2 = 'kutu_mf';
+const METRIC_LABELS = { kutu_mf: 'Kutu + MF', kutu: 'Kutu', mf: 'MF' };
+
+function setMetric(m, el) {
+  curMetric = m;
+  document.querySelectorAll('#pg-genel .mtbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateMonthlyChart();
+  updateYilKarsilChart();
+  updateSartChart();
+  updatePieChart();
+}
+
+function setMetric2(m, el) {
+  curMetric2 = m;
+  document.querySelectorAll('#pg-bolge .mtbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  updateBolgeChart();
+  updateBolgeSegChart();
+}
+
+function mVal(obj, prefix, metric) {
+  const key = prefix + '_' + metric;
+  return obj[key] || 0;
+}
+
+// ─── GRAFIK YARDIMCILARI ─────────────────────────────────────────────────────
+const COLORS = {
+  seg: '#2f81f7', ns: '#484f58',
+  A1: '#2f81f7', A2: '#3fb950', B: '#d29922', C: '#a371f7', '-': '#484f58'
+};
+const DARK_GRID = { color: 'rgba(48,54,61,0.8)' };
+const TICK_STYLE = { color: '#7d8590', font: { size: 10, family: "'DM Mono'" } };
+
+function makeTooltip(metric) {
+  return { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString("tr-TR")} ${metric === 'kutu_mf' ? 'K+MF' : metric === 'kutu' ? 'kutu' : 'MF'}` } };
+}
+
+// ─── AYLIK CHART ─────────────────────────────────────────────────────────────
+let monthlyChart;
+function initMonthlyChart() {
+  const ctx = document.getElementById('monthlyChart').getContext('2d');
+  monthlyChart = new Chart(ctx, {
+    type: 'bar',
+    data: getMonthlyData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } }, tooltip: makeTooltip(curMetric) },
+      scales: {
+        x: { grid: DARK_GRID, ticks: TICK_STYLE },
+        y: { grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+}
+
+function getMonthlyData() {
+  const months = D.monthly_cur.map(m => m.ay + ' ' + CUR_YIL);
+  return {
+    labels: months,
+    datasets: [
+      {
+        label: 'Segmentli',
+        data: D.monthly_cur.map(m => mVal(m, 'seg', curMetric)),
+        backgroundColor: COLORS.seg + 'cc', borderRadius: 4, order: 1
+      },
+      {
+        label: 'Segment Dışı',
+        data: D.monthly_cur.map(m => mVal(m, 'ns', curMetric)),
+        backgroundColor: COLORS.ns + 'cc', borderRadius: 4, order: 2
+      }
+    ]
+  };
+}
+
+function updateMonthlyChart() {
+  const d = getMonthlyData();
+  monthlyChart.data.labels = d.labels;
+  monthlyChart.data.datasets = d.datasets;
+  monthlyChart.options.plugins.tooltip = makeTooltip(curMetric);
+  monthlyChart.update();
+}
+
+// ─── SEG PIE ─────────────────────────────────────────────────────────────────
+let segPieChart;
+function initPieChart() {
+  const ctx = document.getElementById('segPieChart').getContext('2d');
+  segPieChart = new Chart(ctx, {
+    type: 'doughnut',
+    data: getPieData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw.toLocaleString('tr-TR')}` } }
+      },
+      cutout: '62%'
+    }
+  });
+  renderPieLegend();
+}
+
+function getPieData() {
+  const segs = D.segment_detay;
+  const labels = segs.map(s => s.segment === '-' ? 'Dışı' : s.segment);
+  const vals = segs.map(s => {
+    if (curMetric === 'kutu_mf') return s.kutu_mf;
+    if (curMetric === 'kutu') return s.kutu;
+    return s.mf;
+  });
+  const colors = segs.map(s => ({'-':'#484f58','A1':'#2f81f7','A2':'#3fb950','B':'#d29922','C':'#a371f7'})[s.segment] || '#888');
+  return { labels, datasets: [{ data: vals, backgroundColor: colors, borderWidth: 2, borderColor: '#1c2333' }] };
+}
+
+function updatePieChart() {
+  const d = getPieData();
+  segPieChart.data = d;
+  segPieChart.update();
+  renderPieLegend();
+}
+
+function renderPieLegend() {
+  const segs = D.segment_detay;
+  const total = segs.reduce((a, s) => a + (curMetric === 'kutu_mf' ? s.kutu_mf : curMetric === 'kutu' ? s.kutu : s.mf), 0);
+  const colorMap = {'-':'#484f58','A1':'#2f81f7','A2':'#3fb950','B':'#d29922','C':'#a371f7'};
+  document.getElementById('segLegend').innerHTML = segs.map(s => {
+    const v = curMetric === 'kutu_mf' ? s.kutu_mf : curMetric === 'kutu' ? s.kutu : s.mf;
+    const pct = total ? Math.round(v/total*100) : 0;
+    const lbl = s.segment === '-' ? 'Dışı' : s.segment;
+    const c = colorMap[s.segment] || '#888';
+    return `<span style="background:${c}22;color:${c};padding:3px 10px;border-radius:20px;font-size:10px;font-weight:700">${lbl}: ${v.toLocaleString('tr-TR')} (%${pct})</span>`;
+  }).join('');
+}
+
+// ─── YIL KARŞIL ──────────────────────────────────────────────────────────────
+let yilKarsilChart;
+function initYilKarsilChart() {
+  const ctx = document.getElementById('yilKarsilChart').getContext('2d');
+  yilKarsilChart = new Chart(ctx, {
+    type: 'line',
+    data: getYilKarsilData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } }, tooltip: makeTooltip(curMetric) },
+      scales: {
+        x: { grid: DARK_GRID, ticks: TICK_STYLE },
+        y: { grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+}
+
+function getYilKarsilData() {
+  const mk = 'seg_' + curMetric;
+  const nk = 'ns_' + curMetric;
+  const months2025 = D.monthly_prev.map(m => m.ay);
+  const seg25 = D.monthly_prev.map(m => m[mk] || 0);
+  const ns25 = D.monthly_prev.map(m => m[nk] || 0);
+  const seg26 = D.monthly_cur.map(m => m[mk] || 0);
+  const ns26 = D.monthly_cur.map(m => m[nk] || 0);
+
+  return {
+    labels: months2025,
+    datasets: [
+      { label: `Segmentli ${PREV_YIL}`, data: seg25, borderColor: COLORS.seg+'88', backgroundColor: 'transparent', tension: 0.4, borderDash:[5,3], pointRadius:3 },
+      { label: `Seg.Dışı ${PREV_YIL}`, data: ns25, borderColor: COLORS.ns+'88', backgroundColor: 'transparent', tension: 0.4, borderDash:[5,3], pointRadius:3 },
+      { label: `Segmentli ${CUR_YIL}`, data: seg26, borderColor: COLORS.seg, backgroundColor: COLORS.seg+'22', tension: 0.4, fill:true, pointRadius:4, borderWidth:2 },
+      { label: `Seg.Dışı ${CUR_YIL}`, data: ns26, borderColor: COLORS.ns+'cc', backgroundColor: 'transparent', tension: 0.4, pointRadius:4, borderWidth:2 },
+    ]
+  };
+}
+
+function updateYilKarsilChart() {
+  const d = getYilKarsilData();
+  yilKarsilChart.data = d;
+  yilKarsilChart.options.plugins.tooltip = makeTooltip(curMetric);
+  yilKarsilChart.update();
+}
+
+// ─── SART CHART ──────────────────────────────────────────────────────────────
+let sartChart;
+function initSartChart() {
+  const ctx = document.getElementById('sartChart').getContext('2d');
+  sartChart = new Chart(ctx, {
+    type: 'bar',
+    data: getSartData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      indexAxis: 'y',
+      plugins: { legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } }, tooltip: makeTooltip(curMetric) },
+      scales: {
+        x: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } },
+        y: { stacked:true, grid: { display:false }, ticks: { ...TICK_STYLE, font: { size: 10 } } }
+      }
+    }
+  });
+}
+
+function getSartData() {
+  const sarts = D.satis_sarti.slice(0, 10);
+  return {
+    labels: sarts.map(s => s.sart),
+    datasets: [
+      { label: 'Segmentli', data: sarts.map(s => mVal(s, 'seg', curMetric)), backgroundColor: COLORS.seg + 'cc', borderRadius:3, stack:'a' },
+      { label: 'Segment Dışı', data: sarts.map(s => mVal(s, 'ns', curMetric)), backgroundColor: COLORS.ns + 'cc', borderRadius:3, stack:'a' }
+    ]
+  };
+}
+
+function updateSartChart() {
+  const d = getSartData();
+  sartChart.data = d;
+  sartChart.options.plugins.tooltip = makeTooltip(curMetric);
+  sartChart.update();
+}
+
+// ─── BÖLGE CHARTS ────────────────────────────────────────────────────────────
+let bolgeChart, bolgeSegChart;
+function initBolgeCharts() {
+  const ctx1 = document.getElementById('bolgeChart').getContext('2d');
+  const ctx2 = document.getElementById('bolgeSegChart').getContext('2d');
+  const bolgeNames = Object.keys(D.bolge);
+
+  bolgeChart = new Chart(ctx1, {
+    type: 'bar',
+    data: getBolgeData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } }, tooltip: makeTooltip(curMetric2) },
+      scales: {
+        x: { stacked:true, grid: DARK_GRID, ticks: TICK_STYLE },
+        y: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+
+  bolgeSegChart = new Chart(ctx2, {
+    type: 'bar',
+    data: getBolgeSegData(),
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } }, tooltip: makeTooltip(curMetric2) },
+      scales: {
+        x: { stacked:true, grid: DARK_GRID, ticks: TICK_STYLE },
+        y: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+}
+
+function getBolgeData() {
+  const m = curMetric2;
+  const names = Object.keys(D.bolge);
+  return {
+    labels: names,
+    datasets: [
+      { label: 'Segmentli', data: names.map(b => D.bolge[b]['seg_'+m] || 0), backgroundColor: COLORS.seg+'cc', borderRadius:4, stack:'a' },
+      { label: 'Segment Dışı', data: names.map(b => D.bolge[b]['ns_'+m] || 0), backgroundColor: COLORS.ns+'cc', borderRadius:4, stack:'a' }
+    ]
+  };
+}
+
+function getBolgeSegData() {
+  const m = curMetric2;
+  const names = Object.keys(D.bolge);
+  const segKeys = ['A1','A2','B','C'];
+  return {
+    labels: names,
+    datasets: segKeys.map(seg => ({
+      label: seg,
+      data: names.map(b => D.bolge[b].segments && D.bolge[b].segments[seg] ? (D.bolge[b].segments[seg][m] || 0) : 0),
+      backgroundColor: COLORS[seg]+'cc', borderRadius:3, stack:'a'
+    }))
+  };
+}
+
+function updateBolgeChart() {
+  bolgeChart.data = getBolgeData();
+  bolgeChart.options.plugins.tooltip = makeTooltip(curMetric2);
+  bolgeChart.update();
+  bolgeSegChart.data = getBolgeSegData();
+  bolgeSegChart.options.plugins.tooltip = makeTooltip(curMetric2);
+  bolgeSegChart.update();
+}
+
+// ─── REP CHART ───────────────────────────────────────────────────────────────
+function initRepChart() {
+  const ctx = document.getElementById('repChart').getContext('2d');
+  const all = [...D.rep_top, ...D.rep_bottom].reduce((acc, r) => {
+    if (!acc.find(x => x.isim === r.isim)) acc.push(r);
+    return acc;
+  }, []);
+  const top30 = all.sort((a,b) => b.toplam_kutu_mf - a.toplam_kutu_mf).slice(0,30)
+                   .sort((a,b) => b.seg_oran - a.seg_oran);
+
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: top30.map(r => r.isim.split(' ').slice(-1)[0]),
+      datasets: [
+        { label: 'Segmentli K+MF', data: top30.map(r => r.seg_kutu_mf), backgroundColor: COLORS.seg+'cc', borderRadius:3, stack:'a' },
+        { label: 'Dışı K+MF', data: top30.map(r => r.ns_kutu_mf), backgroundColor: COLORS.ns+'cc', borderRadius:3, stack:'a' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: {
+        legend: { position: 'top', labels: { color: '#7d8590', font: { size: 10 }, boxWidth: 10 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.dataset.label}: ${ctx.raw.toLocaleString('tr-TR')}` } }
+      },
+      scales: {
+        x: { stacked:true, grid: { display:false }, ticks: { color:'#7d8590', font:{ size:9, family:"'DM Mono'" } } },
+        y: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+}
+
+// ─── ÜRÜN CHARTS ─────────────────────────────────────────────────────────────
+function initUrunCharts() {
+  const ctx1 = document.getElementById('urunChart').getContext('2d');
+  const ctx2 = document.getElementById('urunMfChart').getContext('2d');
+  const uruns = D.urunler;
+
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: uruns.map(u => u.urun),
+      datasets: [
+        { label: 'Segmentli K+MF', data: uruns.map(u => u.seg_kutu_mf), backgroundColor: COLORS.seg+'cc', borderRadius:4, stack:'a' },
+        { label: 'Segment Dışı K+MF', data: uruns.map(u => u.ns_kutu_mf), backgroundColor: COLORS.ns+'cc', borderRadius:4, stack:'a' }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { position:'top', labels:{ color:'#7d8590', font:{ size:10 }, boxWidth:10 } }, tooltip: makeTooltip('kutu_mf') },
+      scales: {
+        x: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, font:{ size:9 } } },
+        y: { stacked:true, grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => v.toLocaleString('tr-TR') } }
+      }
+    }
+  });
+
+  const mfRates = uruns.map(u => {
+    const t = u.seg_kutu_mf + u.ns_kutu_mf;
+    const mf = u.seg_mf + u.ns_mf;
+    return t ? Math.round(mf / t * 100) : 0;
+  });
+
+  new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: uruns.map(u => u.urun),
+      datasets: [{ label: 'MF Oranı (%)', data: mfRates, backgroundColor: COLORS.A2+'cc', borderRadius:4 }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      plugins: { legend: { display:false }, tooltip: { callbacks: { label: ctx => ` MF: %${ctx.raw}` } } },
+      scales: {
+        x: { grid: DARK_GRID, ticks: { ...TICK_STYLE, font:{ size:9 } } },
+        y: { grid: DARK_GRID, ticks: { ...TICK_STYLE, callback: v => '%' + v } }
+      }
+    }
+  });
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+initMonthlyChart();
+initPieChart();
+initYilKarsilChart();
+initSartChart();
+</script>
+</body>
+</html>
